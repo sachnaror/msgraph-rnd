@@ -1,11 +1,11 @@
-# NextAmp Email-to-Underwriting Graph R&D
+# XYZ Company Email-to-Underwriting Graph R&D
 
 > **Status:** Discovery / R&D / Proof of Concept  
 > **Purpose:** Validate Microsoft Graph as the email integration layer for an email-driven underwriting workflow before production implementation.
 
 ## 1. Project Summary
 
-NextAmp is exploring an email-first underwriting workflow where insurance agents can send questions, submissions, corrections, documents, status requests, bind requests, and follow-ups by email.
+XYZ Company is exploring an email-first underwriting workflow where insurance agents can send questions, submissions, corrections, documents, status requests, bind requests, and follow-ups by email.
 
 The system should:
 
@@ -19,13 +19,13 @@ The system should:
 8. Track the agent's reply back to the same conversation/submission.
 9. Surface relevant information in the underwriting portal and, where applicable, the agent portal.
 
-This repository is **not yet the production Arbella email service**. It is an R&D and test harness used to validate Microsoft Graph behaviour, conversation tracking, mailbox integration, and known edge cases.
+This repository is **not yet the production XYZ Company email service**. It is an R&D and test harness used to validate Microsoft Graph behaviour, conversation tracking, mailbox integration, and known edge cases.
 
 ---
 
 ## 2. GitHub Repository Description
 
-**R&D POC for NextAmp's email-first underwriting workflow using Microsoft Graph. Tests mailbox ingestion, attachments, conversation tracking, replies, webhooks, delta sync, and mapping email threads to appetite, submission, follow-up, and underwriting workflows.**
+**R&D POC for XYZ Company's email-first underwriting workflow using Microsoft Graph. Tests mailbox ingestion, attachments, conversation tracking, replies, webhooks, delta sync, and mapping email threads to appetite, submission, follow-up, and underwriting workflows.**
 
 ---
 
@@ -95,7 +95,7 @@ flowchart TD
 
 Microsoft Graph should be treated as the **email transport and mailbox integration layer**.
 
-NextAmp should own the **business conversation, package, submission, question, and underwriting state**.
+XYZ Company should own the **business conversation, package, submission, question, and underwriting state**.
 
 ---
 
@@ -107,7 +107,7 @@ One business conversation can start as an appetite question, become a package, a
 
 ```mermaid
 flowchart LR
-    C[NextAmp Conversation] --> A[Appetite Inquiry]
+    C[XYZ Conversation] --> A[Appetite Inquiry]
     C --> P[Package]
     P --> S1[Property Submission]
     P --> S2[Liability Submission]
@@ -180,7 +180,7 @@ The POC must record and compare these fields for every message:
 | `Message-ID` | MIME message identifier |
 | `In-Reply-To` | Indicates which message a reply is answering |
 | `References` | Provides message ancestry for email threading |
-| NextAmp Conversation ID | Our own business-level identifier |
+| XYZ Conversation ID | Our own business-level identifier |
 | Package ID | Package created from intake |
 | Submission ID | Underwriting submission identifier |
 
@@ -189,13 +189,13 @@ The POC must record and compare these fields for every message:
 Do **not** assume:
 
 ```text
-Graph conversationId == NextAmp submission
+Graph conversationId == XYZ Company submission
 ```
 
 Preferred model:
 
 ```text
-NextAmp Conversation ID
+XYZ Conversation ID
         ↓
 Many email messages
         ↓
@@ -212,7 +212,7 @@ Initial hypothesis:
 
 ```mermaid
 flowchart TD
-    A[Incoming Email] --> B{Explicit NextAmp reference?}
+    A[Incoming Email] --> B{Explicit XYZ reference?}
     B -- Yes --> Z[Resolve Conversation]
     B -- No --> C{Reply / References relationship?}
     C -- Yes --> Z
@@ -331,7 +331,7 @@ This keeps the intake consistent while avoiding one oversized analyzer that must
 | ACORD 160 | Business Owners / BOP section |
 | ACORD 185 | Restaurant / Tavern supplement |
 
-The exact forms used by Arbella must be confirmed during client discovery.
+The exact forms used by XYZ Company must be confirmed during client discovery.
 
 ---
 
@@ -357,7 +357,7 @@ Formats may vary heavily between brokers/carriers, so extraction needs to suppor
 sequenceDiagram
     participant Agent
     participant Graph as Microsoft Graph
-    participant App as NextAmp
+    participant App as XYZ Company
     participant UW as Underwriter
 
     Agent->>Graph: "Do you write restaurants?" + ACORD 125/185
@@ -368,7 +368,7 @@ sequenceDiagram
 
     Agent->>Graph: "Please process it"
     Graph->>App: New email notification
-    App->>App: Resolve same NextAmp conversation
+    App->>App: Resolve same XYZ conversation
     App->>App: Create/update package
     App->>UW: Proposed program / intake review
 
@@ -395,7 +395,7 @@ Every scenario should record:
 - subject
 - received time
 - attachments
-- mapped NextAmp conversation ID
+- mapped XYZ conversation ID
 - mapped package/submission IDs
 - result
 - unexpected behaviour
@@ -442,7 +442,7 @@ Authenticate
 → Store identifiers
 → Send/reply
 → Receive agent reply
-→ Correlate it to the same NextAmp conversation
+→ Correlate it to the same XYZ conversation
 → Recover missed changes with delta sync
 ```
 
@@ -545,7 +545,7 @@ Current hypothesis to validate for the client's tenant:
 
 Before production, confirm:
 
-- Arbella Microsoft 365 / Exchange licensing
+- XYZ Company Microsoft 365 / Exchange licensing
 - Shared mailbox licensing model
 - Required permissions
 - Tenant policies
@@ -561,11 +561,11 @@ Before production, confirm:
 
 - Does the agent send directly to a dedicated intake mailbox?
 - Does the underwriter forward email to the intake mailbox?
-- Does NextAmp monitor all agent-to-underwriter email?
-- Can agents submit directly in Arbella's agent portal?
+- Does XYZ Company monitor all agent-to-underwriter email?
+- Can agents submit directly in XYZ Company's agent portal?
 - Do underwriters want to stay entirely inside Outlook?
 - Can the existing Outlook add-in be reused?
-- What does Arbella's current agent portal expose for integration?
+- What does XYZ Company's current agent portal expose for integration?
 - Which workflows must be supported in V1?
 - What is the expected daily email/submission volume?
 - What is the target acknowledgement/response SLA?
@@ -626,7 +626,7 @@ Before production, confirm:
 9. Document replacements must supersede earlier documents without losing history.
 10. Bind requests and other high-impact actions cannot be silently misclassified.
 11. Unknown or ambiguous senders must not accidentally receive privileged automation.
-12. We do not yet have full visibility into Arbella's actual portal/workflow.
+12. We do not yet have full visibility into XYZ Company's actual portal/workflow.
 
 ---
 
@@ -635,7 +635,7 @@ Before production, confirm:
 ### Clayton Karges — Client Discovery / Engagement
 
 - Drive client conversations
-- Understand Arbella's current workflow
+- Understand XYZ Company's current workflow
 - Understand their agent and underwriting portals
 - Clarify integration options
 - Obtain program/rule/document requirements
@@ -712,7 +712,7 @@ flowchart LR
 3. Define normalized output models
 
 **Client track**
-1. Inspect Arbella current workflow
+1. Inspect XYZ Company current workflow
 2. Inspect agent portal
 3. Confirm mailbox topology and M365 constraints
 4. Confirm V1 scope
@@ -732,7 +732,7 @@ System replies
         ↓
 Agent says "please process it"
         ↓
-System resolves same NextAmp conversation
+System resolves same XYZ conversation
         ↓
 System asks for missing information
         ↓
@@ -751,7 +751,7 @@ And we understand what happens when the normal email thread is changed, forwarde
 
 For now this repo is **not** intended to:
 
-- implement Arbella's final production system
+- implement XYZ Company's final production system
 - finalize all underwriting rules
 - replace the existing underwriting portal
 - implement every analyzer
@@ -817,7 +817,7 @@ Research and test:
 - `conversationId`
 - `conversationIndex`
 - MIME threading headers
-- mapping to NextAmp conversation IDs
+- mapping to XYZ conversation IDs
 
 **Outcome:** written findings plus an identifier matrix from real test emails.
 
@@ -851,7 +851,7 @@ Use the product email catalogue to test:
 - delayed replies
 - multi-program conversations
 
-**Outcome:** identify which scenarios Graph handles directly and which require NextAmp-level conversation logic.
+**Outcome:** identify which scenarios Graph handles directly and which require XYZ-level conversation logic.
 
 ---
 
@@ -862,7 +862,7 @@ Use this section as the project evolves.
 | Date | Decision | Reason | Owner |
 |---|---|---|---|
 | TBD | Microsoft Graph evaluated as primary production email adapter | Better email control and metadata than current Power Automate path | Team |
-| TBD | NextAmp owns business conversation ID | Avoid tying underwriting identity to one Microsoft identifier | Team |
+| TBD | XYZ Company owns business conversation ID | Avoid tying underwriting identity to one Microsoft identifier | Team |
 | TBD | Webhook + delta recovery | Low latency plus reconciliation | Graph R&D |
 | TBD | Classifier + specialized analyzers | Cleaner routing and maintainability | AI/Product |
 
