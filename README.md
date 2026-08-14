@@ -1,6 +1,6 @@
 # XYZ Company Email-to-Underwriting Graph R&D
 
-> **Status:** Discovery / R&D / Proof of Concept  
+> **Status:** Discovery / R&D / Proof of Concept
 > **Purpose:** Validate Microsoft Graph as the email integration layer for an email-driven underwriting workflow before production implementation.
 
 ## 1. Project Summary
@@ -677,8 +677,7 @@ Before production, confirm:
 
 ## 23. Recommended Work Order
 
-```mermaid
-flowchart LR
+flowchart TB
     A[Document assumptions + open questions] --> B[Set up Graph test tenant/app]
     B --> C[Build Graph email test harness]
     C --> D[Capture all IDs and headers]
@@ -688,7 +687,9 @@ flowchart LR
     G --> H[Document findings]
     H --> I[Architecture decision]
     I --> J[Production implementation planning]
-```
+
+
+---
 
 ### Immediate priorities
 
