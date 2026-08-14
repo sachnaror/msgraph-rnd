@@ -677,8 +677,9 @@ Before production, confirm:
 
 ## 23. Recommended Work Order
 
+```mermaid
 flowchart TB
-    A[Document assumptions + open questions] --> B[Set up Graph test tenant/app]
+    A --> B[Assumptions and Question and Set up Graph test tenant/app]
     B --> C[Build Graph email test harness]
     C --> D[Capture all IDs and headers]
     D --> E[Test normal conversation]
@@ -687,7 +688,6 @@ flowchart TB
     G --> H[Document findings]
     H --> I[Architecture decision]
     I --> J[Production implementation planning]
-
 
 ---
 
