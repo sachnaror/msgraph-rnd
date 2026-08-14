@@ -677,19 +677,20 @@ Before production, confirm:
 
 ## 23. Recommended Work Order
 
-```mermaid
-flowchart TB
-    A --> B[Assumptions and Question and Set up Graph test tenant/app]
-    B --> C[Build Graph email test harness]
-    C --> D[Capture all IDs and headers]
-    D --> E[Test normal conversation]
-    E --> F[Test edge cases]
-    F --> G[Map Mayur's types/subtypes to tests]
-    G --> H[Document findings]
-    H --> I[Architecture decision]
-    I --> J[Production implementation planning]
+
+1. Document assumptions and open questions
+2. Set up Graph test tenant/app
+3. Build Graph email test harness
+4. Capture all IDs and headers
+5. Test normal conversation
+6. Test edge cases
+7. Map Mayur's types/subtypes to tests
+8. Document findings
+9. Architecture decision
+10. Production implementation planning
 
 ---
+
 
 ### Immediate priorities
 
