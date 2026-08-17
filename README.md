@@ -5,6 +5,28 @@
 > **Database:** Not required
 > **Production integration:** Not included in this repo
 
+## Current Scaffold
+
+The initial no-database FastAPI implementation is in `app/`. It reads settings from the gitignored `.env`, writes JSONL events to `logs/graph-events.jsonl`, and downloads non-inline attachments to `tmp/attachments/`.
+
+Start it locally:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Validate the webhook contract before using Graph:
+
+```bash
+curl http://localhost:8000/health
+curl -X POST "http://localhost:8000/graph/webhook?validationToken=test123"
+```
+
+Before contacting Microsoft Graph, replace the placeholder IDs and secret in `.env`, set `GRAPH_WEBHOOK_URL` to the HTTPS tunnel URL, and replace `GRAPH_CLIENT_STATE` with a long random value.
+
 ## 1. Objective
 
 The objective of this POC is to validate the Microsoft Graph email flow before integrating it into the existing NextAmp application.
