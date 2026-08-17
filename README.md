@@ -826,4 +826,6 @@ This repo should not yet implement:
 
 > **Keep the POC small: prove Microsoft Graph email transport, webhook delivery, identifiers, attachments, reply behaviour, and recovery first.**
 
-The goal is to learn how Graph behaves before changing the production NextAmp application.
+Build an R&D POC to validate Microsoft Graph email integration, including webhook notifications, message/attachment retrieval, replies, and conversation identifiers.
+
+The goal is to understand and document Graph’s behavior across real email scenarios before integrating it into the main application.
