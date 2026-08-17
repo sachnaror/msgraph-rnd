@@ -41,6 +41,8 @@ For the latest validation commands and local-vs-live boundary, see `docs/local-v
 
 Before contacting Microsoft Graph, replace the placeholder IDs and secret in `.env`, set `GRAPH_WEBHOOK_URL` to the HTTPS tunnel URL, and replace `GRAPH_CLIENT_STATE` with a long random value.
 
+Current milestone: local mocked validation is complete. The next pass requires real admin-provided Entra credentials, Graph Application permissions/admin consent, app access to the test mailbox, external email/attachment delivery allowed, and a public HTTPS tunnel. The live pass should validate token acquisition, mailbox reads, subscription creation, webhook receipt, full email fetch, attachment fetch, JSONL identifier logging, Graph reply/send, and conversation correlation across personal-email replies/forwards.
+
 ## 1. Objective
 
 The objective of this POC is to validate the Microsoft Graph email flow before integrating it into the existing NextAmp application.

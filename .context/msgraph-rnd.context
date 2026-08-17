@@ -5,6 +5,7 @@ runtime: FastAPI app at app.main:app
 settings: app/config.py loads .env and requires AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET, GRAPH_MAILBOX, GRAPH_WEBHOOK_URL, GRAPH_CLIENT_STATE
 event_log: logs/graph-events.jsonl
 attachments: tmp/attachments/
+milestone: local mocked validation complete; waiting for real admin credentials, mailbox permission, external mail allowance, and public HTTPS tunnel for live Graph integration
 
 [current_features]
 - GET /health returns {"status":"ok"}.
@@ -15,6 +16,39 @@ attachments: tmp/attachments/
 - Duplicate webhook notifications are ignored after first processing for the same subscription/change/resource/message tuple.
 - Malformed webhook payloads are logged and acknowledged safely without crashing the app.
 - httpx2 is installed for FastAPI/Starlette TestClient compatibility.
+
+[live_admin_checklist]
+- Need AZURE_TENANT_ID.
+- Need AZURE_CLIENT_ID.
+- Need AZURE_CLIENT_SECRET and secret expiry date.
+- Need Microsoft Graph Application permissions, not delegated: Mail.Read, Mail.ReadWrite, Mail.Send.
+- Need admin consent granted for those permissions.
+- Need GRAPH_MAILBOX, e.g. uw-intake@nextamp.com, and app access to that mailbox.
+- Prefer app access restricted to only the POC/test mailbox.
+- Need confirmation mailbox can receive external email from user's personal email.
+- Need confirmation attachments from personal sender are not blocked/quarantined for tests.
+- Team/user provides GRAPH_WEBHOOK_URL as a real public HTTPS tunnel ending in /graph/webhook.
+- Team/user provides GRAPH_CLIENT_STATE as a long random secret.
+
+[live_success_criteria]
+- MSAL token acquisition succeeds.
+- GET /graph/messages returns mailbox messages.
+- Subscription create/renew returns subscriptionId, expirationDateTime, resource, notificationUrl, clientState.
+- Graph notification arrives through public HTTPS tunnel.
+- FastAPI receives notification.
+- Full email can be fetched.
+- Attachments metadata and non-inline content can be fetched.
+- logs/graph-events.jsonl records graph_id, immutable_id, internetMessageId, conversationId, conversationIndex, sender, recipients, subject, receivedDateTime/received_at, attachments, Message-ID, In-Reply-To, References.
+
+[live_test_scenarios]
+- Personal email sends new message to GRAPH_MAILBOX without attachment.
+- Personal email sends new message with attachment.
+- App/agent replies through Graph.
+- Personal email replies to app/agent reply.
+- Personal email reply-all, if applicable.
+- Personal email forwards message.
+- Personal email forwards with attachment.
+- Compare per stage: Graph id, Immutable ID, internetMessageId, conversationId, conversationIndex, Message-ID, In-Reply-To, References, Subject.
 
 [verified_2026-08-17]
 - Dependencies installed into .venv after package-network escalation approval.
@@ -42,12 +76,13 @@ attachments: tmp/attachments/
 5. Added docs/memory-context.md, .context/msgraph-rnd.context, and README pointer for persistent feature-loop memory.
 6. Added local mocked validation tests, duplicate notification handling, malformed payload handling, pytest.ini, app package marker, .pytest_cache ignore, and docs/local-validation.md.
 7. Added httpx2 dependency and verified the Starlette/FastAPI TestClient httpx warning is resolved.
+8. Added live-readiness milestone, admin checklist, success criteria, and conversation-correlation scenarios to context memory.
 
 [next]
 - Add local verification script if repeated manual checks become useful.
 - With real credentials, verify app-only token acquisition and /graph/messages.
 - With HTTPS tunnel, create/renew Graph subscription and capture real notifications.
-- Compare logged identifiers across incoming message, Graph reply, and next external reply.
+- Send personal-email scenarios and compare logged identifiers across incoming message, Graph reply, user reply, reply-all, and forwards.
 
 [rules]
 - Keep validationToken path free of Graph calls.

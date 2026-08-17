@@ -17,6 +17,117 @@ The current implementation:
 - Logs Graph identifiers and MIME threading headers to `logs/graph-events.jsonl`.
 - Uses `Prefer: IdType="ImmutableId"` on Graph calls.
 
+## Current Milestone
+
+The POC is locally validated and ready for the first live Microsoft Graph integration pass. Do not redesign the app before live testing unless a real failure proves it is necessary.
+
+Next milestone:
+
+```text
+Admin credentials + permissions
+    ↓
+Public HTTPS tunnel
+    ↓
+Token acquisition
+    ↓
+Read mailbox messages
+    ↓
+Create/renew subscription
+    ↓
+Graph notification arrives
+    ↓
+FastAPI receives webhook
+    ↓
+Fetch full email
+    ↓
+Fetch attachments
+    ↓
+Log identifiers
+    ↓
+Reply/send through Graph
+    ↓
+Receive user reply/forward
+    ↓
+Compare conversation identifiers
+```
+
+## Admin/Environment Checklist For Live Testing
+
+From Microsoft 365 / Entra admin:
+
+- `AZURE_TENANT_ID`
+- `AZURE_CLIENT_ID`
+- `AZURE_CLIENT_SECRET` and secret expiry date
+- Confirm app-only Microsoft Graph Application permissions with admin consent:
+  - `Mail.Read`
+  - `Mail.ReadWrite`
+  - `Mail.Send`
+- Confirm the app can access `GRAPH_MAILBOX`, e.g. `uw-intake@nextamp.com`.
+- Preferably restrict app access to only the POC/test mailbox.
+- Confirm the mailbox can receive external email from the user's personal email address.
+- Confirm attachments from the personal sender will not be blocked/quarantined during testing.
+
+Provided locally/by the team:
+
+- `GRAPH_WEBHOOK_URL`, a real public HTTPS tunnel URL ending in `/graph/webhook`.
+- `GRAPH_CLIENT_STATE`, a long random secret value.
+- A personal email account to send test emails, replies, reply-all messages, forwards, and attachments.
+
+Live Graph should not be called with placeholder values.
+
+## Live Success Criteria
+
+The live pass is successful when:
+
+- MSAL token acquisition succeeds.
+- `GET /graph/messages` returns mailbox messages.
+- Subscription creation/renewal returns `subscriptionId`, `expirationDateTime`, `resource`, `notificationUrl`, and `clientState`.
+- Microsoft Graph notification reaches the public tunnel.
+- FastAPI receives the notification.
+- The app fetches the full email.
+- The app fetches attachment metadata and non-inline attachment content.
+- Structured JSONL logs include:
+  - `graph_id`
+  - `immutable_id`
+  - `internetMessageId`
+  - `conversationId`
+  - `conversationIndex`
+  - `sender`
+  - `recipients`
+  - `subject`
+  - `receivedDateTime` / `received_at`
+  - `attachments`
+  - MIME `Message-ID`
+  - MIME `In-Reply-To`
+  - MIME `References`
+
+## Live Conversation Scenarios To Test
+
+Use the user's personal email address against `GRAPH_MAILBOX`:
+
+- New inbound email with no attachment.
+- New inbound email with at least one attachment.
+- App/agent reply through Graph.
+- User reply from personal email.
+- User reply-all, if recipients exist.
+- User forward.
+- User forward with attachment.
+
+For each stage, compare:
+
+```text
+Field                 Email 1        Agent Reply       User Reply/Forward
+Graph id
+Immutable ID
+internetMessageId
+conversationId
+conversationIndex
+Message-ID
+In-Reply-To
+References
+Subject
+```
+
 ## Verified Locally
 
 On 2026-08-17, dependencies were installed into `.venv` after sandbox network escalation was approved.
@@ -116,12 +227,16 @@ Added minimal webhook hardening for duplicate notifications and malformed payloa
 
 Added `httpx2` to `requirements.txt` and reran the local suite. The Starlette/FastAPI TestClient warning about current `httpx` usage is resolved. The remaining warnings are FastAPI `on_event` lifespan deprecation warnings.
 
+### Iteration 8: Live Milestone Context
+
+Recorded the live-readiness milestone, admin checklist, success criteria, and conversation-correlation scenarios so future sessions can resume without re-reading chat history.
+
 ## Next Useful Iterations
 
 - Add a small command or script for local contract verification if repeated manual checks become useful.
 - Once real Graph credentials are available, test token acquisition and `GET /graph/messages`.
 - Create a real subscription only after `GRAPH_WEBHOOK_URL` points to a public HTTPS tunnel.
-- Send a threaded reply cycle and compare Graph IDs with MIME headers in `logs/graph-events.jsonl`.
+- Send personal-email test scenarios and compare Graph IDs with MIME headers in `logs/graph-events.jsonl`.
 
 ## Operating Notes
 
