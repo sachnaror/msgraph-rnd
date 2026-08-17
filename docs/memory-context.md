@@ -1,6 +1,6 @@
 # Microsoft Graph R&D Memory Context
 
-Last updated: 2026-08-17
+Last updated: 2026-08-18
 
 ## Current State
 
@@ -97,10 +97,28 @@ Installed runtime dependencies into `.venv`, started Uvicorn locally, verified `
 
 Added this human-readable memory file, added `.context/msgraph-rnd.context` for fast state reload, and linked both from `README.md`.
 
+### Iteration 6: Local Mocked Validation Suite
+
+Added `pytest` coverage for local-only behavior without real Graph calls:
+
+- Health endpoint.
+- Graph validation-token echo.
+- Normal mocked notification processing.
+- Correlation and MIME header logging.
+- Duplicate notification suppression.
+- Malformed payload safe handling.
+- Mocked non-inline attachment download path.
+- Mocked outbound reply path.
+
+Added minimal webhook hardening for duplicate notifications and malformed payloads. Added `docs/local-validation.md` with exact local, mocked, tunnel, and live Graph commands.
+
+### Iteration 7: TestClient httpx2 Warning Fix
+
+Added `httpx2` to `requirements.txt` and reran the local suite. The Starlette/FastAPI TestClient warning about current `httpx` usage is resolved. The remaining warnings are FastAPI `on_event` lifespan deprecation warnings.
+
 ## Next Useful Iterations
 
-- Add focused tests for `/health` and validation-token echo using FastAPI's test client.
-- Add a small command or script for local contract verification.
+- Add a small command or script for local contract verification if repeated manual checks become useful.
 - Once real Graph credentials are available, test token acquisition and `GET /graph/messages`.
 - Create a real subscription only after `GRAPH_WEBHOOK_URL` points to a public HTTPS tunnel.
 - Send a threaded reply cycle and compare Graph IDs with MIME headers in `logs/graph-events.jsonl`.

@@ -27,6 +27,18 @@ curl http://localhost:8000/health
 curl -X POST "http://localhost:8000/graph/webhook?validationToken=test123"
 ```
 
+Run the local mocked validation suite:
+
+```bash
+source .venv/bin/activate
+pytest -q
+python -m compileall app tests
+```
+
+The local suite does not call Microsoft Graph. It covers health, validation-token echo, normal mocked Graph notifications, correlation logging, duplicate notification handling, malformed payload handling, mocked attachment downloads, and mocked outbound replies.
+
+For the latest validation commands and local-vs-live boundary, see `docs/local-validation.md`.
+
 Before contacting Microsoft Graph, replace the placeholder IDs and secret in `.env`, set `GRAPH_WEBHOOK_URL` to the HTTPS tunnel URL, and replace `GRAPH_CLIENT_STATE` with a long random value.
 
 ## 1. Objective

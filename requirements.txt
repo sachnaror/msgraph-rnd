@@ -2,4 +2,6 @@ fastapi
 uvicorn[standard]
 msal
 httpx
+httpx2
 python-dotenv
+pytest

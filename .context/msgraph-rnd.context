@@ -1,5 +1,5 @@
 project: msgraph-rnd
-date: 2026-08-17
+date: 2026-08-18
 scope: Microsoft Graph email webhook R&D POC; no database; local validation before NextAmp integration
 runtime: FastAPI app at app.main:app
 settings: app/config.py loads .env and requires AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET, GRAPH_MAILBOX, GRAPH_WEBHOOK_URL, GRAPH_CLIENT_STATE
@@ -12,6 +12,9 @@ attachments: tmp/attachments/
 - POST /graph/webhook validates clientState for real notifications.
 - Real notification processing fetches Graph message JSON, raw MIME, attachments, and logs correlation identifiers.
 - Graph client sends Prefer: IdType="ImmutableId".
+- Duplicate webhook notifications are ignored after first processing for the same subscription/change/resource/message tuple.
+- Malformed webhook payloads are logged and acknowledged safely without crashing the app.
+- httpx2 is installed for FastAPI/Starlette TestClient compatibility.
 
 [verified_2026-08-17]
 - Dependencies installed into .venv after package-network escalation approval.
@@ -21,15 +24,26 @@ attachments: tmp/attachments/
 - No Microsoft Graph API call was made for validation-token verification.
 - python3 -m compileall app completed successfully.
 
+[verified_2026-08-18]
+- .venv/bin/pytest -q passed: 7 tests.
+- .venv/bin/python -m compileall app tests passed.
+- Uvicorn startup succeeded on 127.0.0.1:8001; 127.0.0.1:8000 was already in use.
+- curl -i http://127.0.0.1:8001/health returned HTTP 200 and {"status":"ok"}.
+- curl -i -X POST "http://127.0.0.1:8001/graph/webhook?validationToken=test-token" returned HTTP 200, text/plain, and body test-token.
+- GRAPH_WEBHOOK_URL was still the placeholder https://replace-with-your-tunnel-url/graph/webhook, so public tunnel validation was skipped.
+- pyright, mypy, and ruff executables were not available in this environment.
+- After adding httpx2, .venv/bin/pytest -q passed: 7 tests, 2 warnings. The previous TestClient/httpx warning is gone; only FastAPI on_event deprecation warnings remain.
+
 [feature_iterations]
 1. Scaffolded no-database FastAPI Graph R&D POC.
 2. Added webhook validation-token handshake behavior.
 3. Added raw MIME fetch and logging for Message-ID, In-Reply-To, References, internetMessageId, conversationId, and conversationIndex.
 4. Installed dependencies, started app, verified /health, and verified local validation-token handshake.
 5. Added docs/memory-context.md, .context/msgraph-rnd.context, and README pointer for persistent feature-loop memory.
+6. Added local mocked validation tests, duplicate notification handling, malformed payload handling, pytest.ini, app package marker, .pytest_cache ignore, and docs/local-validation.md.
+7. Added httpx2 dependency and verified the Starlette/FastAPI TestClient httpx warning is resolved.
 
 [next]
-- Add automated FastAPI tests for /health and validationToken.
 - Add local verification script if repeated manual checks become useful.
 - With real credentials, verify app-only token acquisition and /graph/messages.
 - With HTTPS tunnel, create/renew Graph subscription and capture real notifications.

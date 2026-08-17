@@ -2,6 +2,7 @@ from email import message_from_bytes
 from typing import Any
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Request, Response
+from starlette.requests import ClientDisconnect
 
 from app.config import settings
 from app.event_logger import log_event
@@ -9,6 +10,17 @@ from app.graph_client import GraphClient
 
 
 router = APIRouter()
+_processed_notification_keys: set[tuple[str | None, str | None, str | None, str | None]] = set()
+
+
+def _notification_key(notification: dict[str, Any]) -> tuple[str | None, str | None, str | None, str | None]:
+    resource_data = notification.get("resourceData") or {}
+    return (
+        notification.get("subscriptionId"),
+        notification.get("changeType"),
+        notification.get("resource"),
+        resource_data.get("id"),
+    )
 
 
 @router.post("/graph/webhook", include_in_schema=False)
@@ -20,13 +32,34 @@ async def receive_graph_webhook(
     if validation_token is not None:
         return Response(content=validation_token, media_type="text/plain")
 
-    payload = await request.json()
+    try:
+        payload = await request.json()
+    except (ValueError, ClientDisconnect) as error:
+        log_event("webhook_invalid_payload", reason=str(error))
+        return Response(status_code=202)
+
+    if not isinstance(payload, dict):
+        log_event("webhook_invalid_payload", reason="Payload is not a JSON object", payload=payload)
+        return Response(status_code=202)
+
     notifications = payload.get("value", [])
+    if not isinstance(notifications, list):
+        log_event("webhook_invalid_payload", reason="Payload value is not a list", payload=payload)
+        return Response(status_code=202)
+
     log_event("webhook_received", notification_count=len(notifications), payload=payload)
 
     for notification in notifications:
+        if not isinstance(notification, dict):
+            log_event("notification_ignored", reason="Notification is not a JSON object", notification=notification)
+            continue
         if notification.get("clientState") != settings.graph_client_state:
             raise HTTPException(status_code=403, detail="Invalid Graph client state")
+        notification_key = _notification_key(notification)
+        if notification_key in _processed_notification_keys:
+            log_event("notification_duplicate_ignored", notification=notification)
+            continue
+        _processed_notification_keys.add(notification_key)
         background_tasks.add_task(process_notification, notification)
 
     return Response(status_code=202)
