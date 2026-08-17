@@ -1,0 +1,41 @@
+project: msgraph-rnd
+date: 2026-08-17
+scope: Microsoft Graph email webhook R&D POC; no database; local validation before NextAmp integration
+runtime: FastAPI app at app.main:app
+settings: app/config.py loads .env and requires AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET, GRAPH_MAILBOX, GRAPH_WEBHOOK_URL, GRAPH_CLIENT_STATE
+event_log: logs/graph-events.jsonl
+attachments: tmp/attachments/
+
+[current_features]
+- GET /health returns {"status":"ok"}.
+- POST /graph/webhook supports validationToken and returns it as text/plain without calling Microsoft Graph.
+- POST /graph/webhook validates clientState for real notifications.
+- Real notification processing fetches Graph message JSON, raw MIME, attachments, and logs correlation identifiers.
+- Graph client sends Prefer: IdType="ImmutableId".
+
+[verified_2026-08-17]
+- Dependencies installed into .venv after package-network escalation approval.
+- Uvicorn started on http://127.0.0.1:8000 after localhost bind escalation approval.
+- curl -i http://127.0.0.1:8000/health returned HTTP 200 and {"status":"ok"}.
+- curl -i -X POST "http://127.0.0.1:8000/graph/webhook?validationToken=test123" returned HTTP 200, text/plain, and body test123.
+- No Microsoft Graph API call was made for validation-token verification.
+- python3 -m compileall app completed successfully.
+
+[feature_iterations]
+1. Scaffolded no-database FastAPI Graph R&D POC.
+2. Added webhook validation-token handshake behavior.
+3. Added raw MIME fetch and logging for Message-ID, In-Reply-To, References, internetMessageId, conversationId, and conversationIndex.
+4. Installed dependencies, started app, verified /health, and verified local validation-token handshake.
+5. Added docs/memory-context.md, .context/msgraph-rnd.context, and README pointer for persistent feature-loop memory.
+
+[next]
+- Add automated FastAPI tests for /health and validationToken.
+- Add local verification script if repeated manual checks become useful.
+- With real credentials, verify app-only token acquisition and /graph/messages.
+- With HTTPS tunnel, create/renew Graph subscription and capture real notifications.
+- Compare logged identifiers across incoming message, Graph reply, and next external reply.
+
+[rules]
+- Keep validationToken path free of Graph calls.
+- Keep .env, logs/*.jsonl, and tmp/attachments out of git.
+- Append every new feature loop to docs/memory-context.md and this .context file.

@@ -1,3 +1,4 @@
+from email import message_from_bytes
 from typing import Any
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Request, Response
@@ -39,6 +40,7 @@ async def process_notification(notification: dict[str, Any]) -> None:
 
     client = GraphClient(settings)
     message = await client.get_message(message_id)
+    mime_message = message_from_bytes(await client.get_message_mime(message_id))
     attachments = await client.get_attachments(message_id) if message.get("hasAttachments") else []
     downloaded_attachments = []
     for attachment in attachments:
@@ -52,6 +54,9 @@ async def process_notification(notification: dict[str, Any]) -> None:
         graph_id=message.get("id"),
         immutable_id=message.get("id"),
         internet_message_id=message.get("internetMessageId"),
+        message_id_header=mime_message.get("Message-ID"),
+        in_reply_to=mime_message.get("In-Reply-To"),
+        references=mime_message.get("References"),
         conversation_id=message.get("conversationId"),
         conversation_index=message.get("conversationIndex"),
         sender=message.get("from"),

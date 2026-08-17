@@ -43,8 +43,8 @@ class GraphClient:
             },
         )
 
-    async def get_message_mime(self, message_id: str) -> str:
-        return await self._request_text(
+    async def get_message_mime(self, message_id: str) -> bytes:
+        return await self._request_bytes(
             "GET", f"/users/{self.settings.graph_mailbox}/messages/{message_id}/$value"
         )
 
@@ -118,10 +118,6 @@ class GraphClient:
     async def _request_absolute(self, method: str, url: str) -> dict[str, Any]:
         response = await self._send(method, url)
         return response.json() if response.content else {}
-
-    async def _request_text(self, method: str, path: str) -> str:
-        response = await self._send(method, f"{GRAPH_BASE_URL}{path}")
-        return response.text
 
     async def _request_bytes(self, method: str, path: str) -> bytes:
         response = await self._send(method, f"{GRAPH_BASE_URL}{path}")

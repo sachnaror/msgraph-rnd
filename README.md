@@ -9,10 +9,12 @@
 
 The initial no-database FastAPI implementation is in `app/`. It reads settings from the gitignored `.env`, writes JSONL events to `logs/graph-events.jsonl`, and downloads non-inline attachments to `tmp/attachments/`.
 
+Persistent R&D context lives in `docs/memory-context.md` and `.context/msgraph-rnd.context`. Update both after each feature iteration so future work can resume from the latest verified state.
+
 Start it locally:
 
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
